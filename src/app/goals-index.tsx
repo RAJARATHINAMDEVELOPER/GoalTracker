@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Button,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -38,9 +39,17 @@ export default function GoalsIndex() {
           data={goals}
           keyExtractor={(_, index) => index.toString()}
           renderItem={({ item }) => (
-            <View style={styles.goalListText}>
-              <Text style={styles.goalText}>{item}</Text>
-            </View>
+            <Pressable
+              onLongPress={() => {
+                setGoals((prevGoals) =>
+                  prevGoals.filter((goal) => goal !== item),
+                );
+              }}
+            >
+              <View style={styles.goalListText}>
+                <Text style={styles.goalText}>{item}</Text>
+              </View>
+            </Pressable>
           )}
         />
       </View>
