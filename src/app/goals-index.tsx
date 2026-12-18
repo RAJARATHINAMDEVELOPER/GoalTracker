@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { useEffect, useState } from "react";
 import {
@@ -9,10 +10,12 @@ import {
   TextInput,
   View,
 } from "react-native";
+const STORAGE_KEY = "goals";
 
 export default function GoalsIndex() {
   const [goals, setGoals] = useState<string[]>([]);
   const [goalInput, setGoalInput] = useState("");
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const handleAddGoal = () => {
     setGoals((prevGoals: string[]) => [goalInput, ...prevGoals]);
@@ -20,8 +23,24 @@ export default function GoalsIndex() {
   };
 
   useEffect(() => {
-    console.log("Goals updated:", goals);
-  }, [goals]);
+    const loadGoals = async () => {
+      try {
+        const saved = await AsyncStorage.getItem(STORAGE_KEY);
+        if (saved) setGoals(JSON.parse(saved));
+      } catch (e) {
+        console.log("Failed to load goals", e);
+      } finally {
+        setIsLoaded(true);
+      }
+    };
+    void loadGoals();
+  }, []);
+  useEffect(() => {
+    if (!isLoaded) return;
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(goals)).catch((e) =>
+      console.log("Failed to save goals", e),
+    );
+  }, [goals, isLoaded]);
   return (
     <>
       <View style={styles.goalContainer}>
