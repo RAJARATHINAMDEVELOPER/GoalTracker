@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { useEffect, useState } from "react";
 import {
   Button,
@@ -17,6 +18,7 @@ export default function GoalsIndex() {
     setGoals((prevGoals: string[]) => [goalInput, ...prevGoals]);
     setGoalInput("");
   };
+
   useEffect(() => {
     console.log("Goals updated:", goals);
   }, [goals]);
@@ -40,15 +42,18 @@ export default function GoalsIndex() {
           keyExtractor={(_, index) => index.toString()}
           renderItem={({ item }) => (
             <Pressable
+              style={({ pressed }) => [
+                styles.goalListText,
+                pressed && styles.goalPressed,
+              ]}
               onLongPress={() => {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                 setGoals((prevGoals) =>
                   prevGoals.filter((goal) => goal !== item),
                 );
               }}
             >
-              <View style={styles.goalListText}>
-                <Text style={styles.goalText}>{item}</Text>
-              </View>
+              <Text style={styles.goalText}>{item}</Text>
             </Pressable>
           )}
         />
@@ -78,12 +83,13 @@ const styles = StyleSheet.create({
   inputText: {
     borderBottomColor: "#ccc",
     borderBottomWidth: 1,
-    padding: 5,
+    padding: 10,
     width: "80%",
     flex: 1,
     marginRight: 10,
     borderColor: "#ccc",
     borderWidth: 1,
+    borderRadius: 5,
   },
   goalListContainer: {
     marginTop: 20,
@@ -94,5 +100,9 @@ const styles = StyleSheet.create({
     backgroundColor: "#61095f",
     borderRadius: 5,
     marginBottom: 10,
+  },
+  goalPressed: {
+    opacity: 0.6,
+    transform: [{ scale: 0.97 }],
   },
 });
